@@ -1,0 +1,48 @@
+## Local databases (personal financial data - never commit)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+## Secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+## Android build output and signing
+*.apk
+*.aab
+*.keystore
+*.jks
+*.idsig
+
+## Dependencies and build output
+node_modules/
+dist/
+build/
+out/
+.gradle/
+.gradle-cache/
+.dart_tool/
+.pub-cache/
+.idea/
+*.iml
+local.properties
+
+## Logs and temp files
+*.log
+logs/
+npm-debug.log*
+yarn-error.log*
+*.tmp
+*.swp
+
+## OS files
+.DS_Store
+Thumbs.db
+desktop.ini
