@@ -70,6 +70,7 @@ data class FundCard(
 data class FundState(
     val funds: List<FundCard> = emptyList(),
     val sources: List<Pair<String, String>> = emptyList(),
+    val defaultSourceId: String? = null,
     val totalLocked: Long = 0
 )
 
@@ -84,7 +85,8 @@ class FundViewModel(engine: com.pocketengine.core.Engine) : BaseViewModel(engine
 
     fun refresh() {
         background({
-            val sources = engine.sources.list().map { it.id to it.name }
+            val allSources = engine.sources.list()
+            val sources = allSources.map { it.id to it.name }
             val names = sources.toMap()
             FundState(
                 funds = engine.funds.listAll().map { view ->
@@ -99,6 +101,7 @@ class FundViewModel(engine: com.pocketengine.core.Engine) : BaseViewModel(engine
                     )
                 },
                 sources = sources,
+                defaultSourceId = allSources.firstOrNull { !it.isSystem }?.id ?: sources.firstOrNull()?.first,
                 totalLocked = engine.balance.totalLockedFund()
             )
         }, { state = it })
@@ -227,7 +230,7 @@ fun FundScreen() {
 
     if (showCreate) {
         var name by remember { mutableStateOf("") }
-        var sourceId by remember { mutableStateOf(state.sources.firstOrNull()?.first) }
+        var sourceId by remember { mutableStateOf(state.defaultSourceId ?: state.sources.firstOrNull()?.first) }
         AlertDialog(
             onDismissRequest = { showCreate = false },
             title = { Text("Tạo quỹ") },

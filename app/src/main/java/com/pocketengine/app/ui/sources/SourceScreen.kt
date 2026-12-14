@@ -135,6 +135,15 @@ class SourceViewModel(engine: com.pocketengine.core.Engine) : BaseViewModel(engi
     }
 }
 
+private fun sourceTypeLabel(type: String): String = when (type) {
+    "system_spf" -> "Ví hệ thống SPF"
+    "cash" -> "Tiền mặt"
+    "bank" -> "Ngân hàng"
+    "ewallet" -> "Ví điện tử"
+    "deposit" -> "Tiết kiệm"
+    else -> type
+}
+
 @Composable
 fun SourceScreen(onBack: () -> Unit = {}) {
     val viewModel: SourceViewModel = viewModel { SourceViewModel(AppContainer.require().engine) }
@@ -189,7 +198,7 @@ fun SourceScreen(onBack: () -> Unit = {}) {
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        "${source.type}  ·  khả dụng ${money(source.physical - source.locked)}" +
+                        "${sourceTypeLabel(source.type)}  ·  khả dụng ${money(source.physical - source.locked)}" +
                             if (source.locked != 0L) "  ·  quỹ ${money(source.locked)}" else "",
                         fontSize = 12.sp,
                         color = Muted,
