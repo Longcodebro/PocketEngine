@@ -169,14 +169,12 @@ fun TagScreen(onBack: () -> Unit = {}) {
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            if (vm.message != null) {
-                item { Text(vm.message!!, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
-            }
+            item { ErrorBanner(vm.message) { vm.clearMessage() } }
             item { SectionTitle("Thống kê theo tag") }
             if (state.stats.isEmpty()) {
                 item { EmptyHint("Chưa có giao dịch trong kỳ này.") }
             } else {
-                items(state.stats, key = { it.groupId }) { stat ->
+                items(state.stats, key = { "stat_${it.groupId}" }) { stat ->
                     Card(Modifier.fillMaxWidth()) {
                         Row(
                             Modifier
@@ -196,7 +194,7 @@ fun TagScreen(onBack: () -> Unit = {}) {
                 }
             }
             item { SectionTitle("Danh sách tag") }
-            items(state.tags, key = { it.id }) { tag ->
+            items(state.tags, key = { "tag_${it.id}" }) { tag ->
                 Card(Modifier.fillMaxWidth()) {
                     Row(
                         Modifier
