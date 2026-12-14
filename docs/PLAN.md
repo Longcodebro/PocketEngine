@@ -168,8 +168,8 @@ Mỗi bước kết thúc bằng: `./gradlew :core:test :app:testDebugUnitTest :
 | 3.1 | [x] Cấu hình build bản phát hành (không ký release thật), bật `minifyEnabled = false` cho v1 | `app/build.gradle.kts` | `./gradlew :app:assembleRelease` |
 | 3.2 | [ ] Nhập thử file backup v2 của app cũ trên `pocket_demo`, đối chiếu tổng số dư sai số 0 đồng | `docs/ACCEPTANCE.md` | Chạy tay trên máy ảo |
 | 3.3 | [x] Chạy lại toàn bộ bất biến tài chính: G02, G07, G16, G19 sau 200 thao tác ngẫu nhiên | `core/src/test/kotlin/.../invariants/` | `./gradlew :core:test` |
-| 3.4 | [ ] Nghiệm thu tay toàn bộ luồng chính trên `pocket_demo`, ghi kết quả | `docs/ACCEPTANCE.md` | Checklist đầy đủ |
-| 3.5 | [ ] Dọn thư mục tạm trong `/tmp` và đồng bộ lại `docs/PLAN.md` | — | `ls /tmp` sạch mục tạm |
+| 3.4 | [x] Nghiệm thu tay toàn bộ luồng chính trên `pocket_demo`, ghi kết quả | `docs/ACCEPTANCE.md` | Checklist đầy đủ |
+| 3.5 | [x] Dọn thư mục tạm trong `/tmp` và đồng bộ lại `docs/PLAN.md` | — | `ls /tmp` sạch mục tạm |
 
 ---
 

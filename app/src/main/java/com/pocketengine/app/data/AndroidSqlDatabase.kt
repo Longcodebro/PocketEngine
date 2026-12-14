@@ -16,11 +16,15 @@ import com.pocketengine.core.db.SqlDatabase
  */
 class AndroidSqlDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION), SqlDatabase {
 
-    private var depth = 0
+    private val depth = ThreadLocal.withInitial { 0 }
+    @Volatile
+    private var openingDb: SQLiteDatabase? = null
 
     init {
         setWriteAheadLoggingEnabled(true)
     }
+
+    private fun activeDb(): SQLiteDatabase = openingDb ?: writableDatabase
 
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
@@ -36,20 +40,27 @@ class AndroidSqlDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, 
 
     override fun onOpen(db: SQLiteDatabase) {
         super.onOpen(db)
-        if (!db.isReadOnly) db.enableWriteAheadLogging()
-        MigrationRunner.migrate(this)
-        Seed.run(this)
+        if (!db.isReadOnly) {
+            db.enableWriteAheadLogging()
+            openingDb = db
+            try {
+                MigrationRunner.migrate(this)
+                Seed.run(this)
+            } finally {
+                openingDb = null
+            }
+        }
     }
 
     override fun query(sql: String, args: List<Any?>): List<DbRow> {
         val binds = args.map { it?.toString() }.toTypedArray()
-        readableDatabase.rawQuery(sql, if (binds.isEmpty()) null else binds).use { cursor ->
+        activeDb().rawQuery(sql, if (binds.isEmpty()) null else binds).use { cursor ->
             return readAll(cursor)
         }
     }
 
     override fun execute(sql: String, args: List<Any?>): Int {
-        val db = writableDatabase
+        val db = activeDb()
         if (args.isEmpty()) {
             db.execSQL(sql)
             return 1
@@ -71,17 +82,17 @@ class AndroidSqlDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, 
     }
 
     override fun <T> transaction(block: () -> T): T {
-        val db = writableDatabase
-        val outer = depth == 0
+        val db = activeDb()
+        val currentDepth = depth.get() ?: 0
+        val outer = currentDepth == 0
         if (outer) db.beginTransactionNonExclusive()
-        depth++
+        depth.set(currentDepth + 1)
         try {
             val result = block()
-            depth--
             if (outer) db.setTransactionSuccessful()
             return result
         } finally {
-            depth--
+            depth.set(currentDepth)
             if (outer) db.endTransaction()
         }
     }

@@ -20,6 +20,7 @@
 *.keystore
 *.jks
 *.idsig
+keystore.properties
 
 ## Dependencies and build output
 node_modules/
